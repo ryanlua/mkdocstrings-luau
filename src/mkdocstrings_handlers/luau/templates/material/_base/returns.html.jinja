@@ -1,55 +1,74 @@
-{#- Return values of a function.
+{#- Template for "Returns" sections in docstrings.
+
+This template renders a list of documented return values in the format
+specified with the [`docstring_section_style`][] configuration option.
 
 Context:
-  function: Function or method.
-  config: Rendering options.
-  heading_level (int)
-  html_id (str)
+  function (Function): The function or method to render.
+  config (dict): The configuration options.
+  heading_level (int): The HTML heading level to use.
+  html_id (str): Anchor of the object, used to prefix nested ids.
 -#}
+
 {% if function.returns %}
-  <p><span class="doc-section-title">Returns:</span></p>
-  {% if config.docstring_section_style == "list" %}
-    <ul>
-      {% for item in function.returns %}
-        <li class="doc-section-item">
-          {% if item.lua_type %}
-            <code>{% if config.signature_crossrefs %}{{ item.lua_type|lua_type(function.external_types) }}{% else %}{{ item.lua_type }}{% endif %}</code>
-          {% endif %}
-          {% if item.description %}
-            –
-            <div class="doc doc-md-description">
-              {{ item.description|moonwave_markdown(heading_level, html_id) }}
-            </div>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in function.returns %}
-          <tr class="doc-section-item">
-            <td>
-              {% if item.lua_type %}
-                <code>{% if config.signature_crossrefs %}{{ item.lua_type|lua_type(function.external_types) }}{% else %}{{ item.lua_type }}{% endif %}</code>
-              {% endif %}
-            </td>
-            <td>
-              {% if item.description %}
-                <div class="doc doc-md-description">
-                  {{ item.description|moonwave_markdown(heading_level, html_id) }}
-                </div>
-              {% endif %}
-            </td>
+  {% block logs scoped %}
+    {#- Logging block.
+
+    This block can be used to log debug messages, deprecation messages, warnings, etc.
+    -#}
+    {{ log.debug("Rendering returns section") }}
+  {% endblock logs %}
+
+  {% if config.docstring_section_style == "table" %}
+    {% block table_style scoped %}
+      {#- Block for the `table` section style. -#}
+      <p><span class="doc-section-title">Returns:</span></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Description</th>
           </tr>
+        </thead>
+        <tbody>
+          {% for item in function.returns %}
+            <tr class="doc-section-item">
+              <td>
+                {% if item.lua_type %}
+                  <code>{% if config.signature_crossrefs %}{{ item.lua_type|lua_type(function.external_types) }}{% else %}{{ item.lua_type }}{% endif %}</code>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.description %}
+                  <div class="doc doc-md-description">
+                    {{ item.description|moonwave_markdown(heading_level, html_id) }}
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endblock table_style %}
+  {% elif config.docstring_section_style == "list" %}
+    {% block list_style scoped %}
+      {#- Block for the `list` section style. -#}
+      <p><span class="doc-section-title">Returns:</span></p>
+      <ul>
+        {% for item in function.returns %}
+          <li class="doc-section-item">
+            {% if item.lua_type %}
+              <code>{% if config.signature_crossrefs %}{{ item.lua_type|lua_type(function.external_types) }}{% else %}{{ item.lua_type }}{% endif %}</code>
+            {% endif %}
+            {% if item.description %}
+              –
+              <div class="doc doc-md-description">
+                {{ item.description|moonwave_markdown(heading_level, html_id) }}
+              </div>
+            {% endif %}
+          </li>
         {% endfor %}
-      </tbody>
-    </table>
+      </ul>
+    {% endblock list_style %}
   {% endif %}
 {% endif %}

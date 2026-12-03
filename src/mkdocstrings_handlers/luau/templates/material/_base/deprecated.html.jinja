@@ -1,10 +1,21 @@
-{#- Deprecation notice.
+{#- Template for deprecation notices.
+
+This template renders a warning when an object is deprecated.
 
 Context:
-  obj: Documented object.
-  heading_level (int)
-  html_id (str)
+  obj: The documented object.
+  heading_level (int): The HTML heading level to use.
+  html_id (str): Anchor of the object, used to prefix nested ids.
 -#}
+
+{% block logs scoped %}
+  {#- Logging block.
+
+  This block can be used to log debug messages, deprecation messages, warnings, etc.
+  -#}
+  {{ log.debug("Rendering deprecation of " + obj.path) }}
+{% endblock logs %}
+
 {% if obj.deprecated %}
   <div class="admonition warning">
     <p class="admonition-title">Deprecated{% if obj.deprecated.version %} in {{ obj.deprecated.version }}{% endif %}</p>

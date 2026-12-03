@@ -1,58 +1,77 @@
-{#- Fields of an interface.
+{#- Template for "Fields" sections in docstrings.
+
+This template renders a list of documented fields in the format
+specified with the [`docstring_section_style`][] configuration option.
 
 Context:
-  typedef: Type or interface.
-  config: Rendering options.
-  heading_level (int)
-  html_id (str)
+  type_alias (TypeAlias): The type alias or interface to render.
+  config (dict): The configuration options.
+  heading_level (int): The HTML heading level to use.
+  html_id (str): Anchor of the object, used to prefix nested ids.
 -#}
-{% if typedef.fields %}
-  <p><span class="doc-section-title">Fields:</span></p>
-  {% if config.docstring_section_style == "list" %}
-    <ul>
-      {% for field in typedef.fields %}
-        <li class="doc-section-item">
-          <b><code>{{ field.name }}</code></b>
-          {% if field.lua_type %}
-            (<code>{% if config.signature_crossrefs %}{{ field.lua_type|lua_type(typedef.external_types) }}{% else %}{{ field.lua_type }}{% endif %}</code>)
-          {% endif %}
-          {% if field.description %}
-            –
-            <div class="doc doc-md-description">
-              {{ field.description|moonwave_markdown(heading_level, html_id) }}
-            </div>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for field in typedef.fields %}
-          <tr class="doc-section-item">
-            <td><code>{{ field.name }}</code></td>
-            <td>
-              {% if field.lua_type %}
-                <code>{% if config.signature_crossrefs %}{{ field.lua_type|lua_type(typedef.external_types) }}{% else %}{{ field.lua_type }}{% endif %}</code>
-              {% endif %}
-            </td>
-            <td>
-              {% if field.description %}
-                <div class="doc doc-md-description">
-                  {{ field.description|moonwave_markdown(heading_level, html_id) }}
-                </div>
-              {% endif %}
-            </td>
+
+{% if type_alias.fields %}
+  {% block logs scoped %}
+    {#- Logging block.
+
+    This block can be used to log debug messages, deprecation messages, warnings, etc.
+    -#}
+    {{ log.debug("Rendering fields section") }}
+  {% endblock logs %}
+
+  {% if config.docstring_section_style == "table" %}
+    {% block table_style scoped %}
+      {#- Block for the `table` section style. -#}
+      <p><span class="doc-section-title">Fields:</span></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
           </tr>
+        </thead>
+        <tbody>
+          {% for field in type_alias.fields %}
+            <tr class="doc-section-item">
+              <td><code>{{ field.name }}</code></td>
+              <td>
+                {% if field.lua_type %}
+                  <code>{% if config.signature_crossrefs %}{{ field.lua_type|lua_type(type_alias.external_types) }}{% else %}{{ field.lua_type }}{% endif %}</code>
+                {% endif %}
+              </td>
+              <td>
+                {% if field.description %}
+                  <div class="doc doc-md-description">
+                    {{ field.description|moonwave_markdown(heading_level, html_id) }}
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endblock table_style %}
+  {% elif config.docstring_section_style == "list" %}
+    {% block list_style scoped %}
+      {#- Block for the `list` section style. -#}
+      <p><span class="doc-section-title">Fields:</span></p>
+      <ul>
+        {% for field in type_alias.fields %}
+          <li class="doc-section-item">
+            <b><code>{{ field.name }}</code></b>
+            {% if field.lua_type %}
+              (<code>{% if config.signature_crossrefs %}{{ field.lua_type|lua_type(type_alias.external_types) }}{% else %}{{ field.lua_type }}{% endif %}</code>)
+            {% endif %}
+            {% if field.description %}
+              –
+              <div class="doc doc-md-description">
+                {{ field.description|moonwave_markdown(heading_level, html_id) }}
+              </div>
+            {% endif %}
+          </li>
         {% endfor %}
-      </tbody>
-    </table>
+      </ul>
+    {% endblock list_style %}
   {% endif %}
 {% endif %}

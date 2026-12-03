@@ -1,10 +1,21 @@
-{#- Markdown description for a Luau object.
+{#- Template for object descriptions.
+
+This template renders the Markdown description of a documented object.
 
 Context:
-  obj: Documented object.
-  heading_level (int): Heading level for nested Markdown headings.
+  obj: The documented object.
+  heading_level (int): The HTML heading level to use.
   html_id (str): Anchor of the object, used to prefix nested ids.
 -#}
+
+{% block logs scoped %}
+  {#- Logging block.
+
+  This block can be used to log debug messages, deprecation messages, warnings, etc.
+  -#}
+  {{ log.debug("Rendering description of " + obj.path) }}
+{% endblock logs %}
+
 {% if obj.description %}
   <div class="doc doc-md-description">
     {{ obj.description|moonwave_markdown(heading_level, html_id) }}

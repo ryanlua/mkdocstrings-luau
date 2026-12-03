@@ -1,10 +1,13 @@
-{#- One-line summary of a class's visible members.
+{#- Template for auto-summaries. -#}
 
-Context:
-  members: Grouped members (methods, functions, properties, types).
-  config: Rendering options.
-  heading_level (int)
--#}
+{% block logs scoped %}
+  {#- Logging block.
+
+  This block can be used to log debug messages, deprecation messages, warnings, etc.
+  -#}
+  {{ log.debug("Rendering summary") }}
+{% endblock logs %}
+
 {% if config.summary %}
   {% set rows = members.properties + members.events + members.types + members.functions + members.methods %}
   {% if rows %}

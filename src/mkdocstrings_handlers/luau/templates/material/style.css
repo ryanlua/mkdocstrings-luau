@@ -1,13 +1,15 @@
-/* Keep descriptions beside names in tables and lists. */
+/* Avoid breaking parameter names, etc. in table cells. */
+.doc-contents td code {
+  word-break: normal !important;
+}
+
+/* No line break before first paragraph of descriptions. */
 .doc-md-description,
-.doc-md-description > p:first-child {
+.doc-md-description>p:first-child {
   display: inline;
 }
 
-.doc-section-title {
-  font-weight: bold;
-}
-
+/* Max width for docstring sections tables. */
 .doc .md-typeset__table,
 .doc .md-typeset__table table {
   display: table !important;
@@ -18,25 +20,27 @@
   display: table-row;
 }
 
-.doc-contents td code {
-  word-break: normal !important;
+/* Backward-compatibility: docstring section titles in bold. */
+.doc-section-title {
+  font-weight: bold;
 }
 
-/* Symbol chips in headings and the table of contents. */
-:root,
+/* Symbols in Navigation and ToC. */
+:root, :host,
 [data-md-color-scheme="default"] {
   --doc-symbol-class-fg-color: #0550ae;
   --doc-symbol-function-fg-color: #8250df;
   --doc-symbol-method-fg-color: #8250df;
   --doc-symbol-property-fg-color: #953800;
   --doc-symbol-event-fg-color: #0a7f4f;
-  --doc-symbol-type-fg-color: #0550ae;
+  --doc-symbol-type_alias-fg-color: #0550ae;
+
   --doc-symbol-class-bg-color: #0550ae1a;
   --doc-symbol-function-bg-color: #8250df1a;
   --doc-symbol-method-bg-color: #8250df1a;
   --doc-symbol-property-bg-color: #9538001a;
   --doc-symbol-event-bg-color: #0a7f4f1a;
-  --doc-symbol-type-bg-color: #0550ae1a;
+  --doc-symbol-type_alias-bg-color: #0550ae1a;
 }
 
 [data-md-color-scheme="slate"] {
@@ -45,13 +49,14 @@
   --doc-symbol-method-fg-color: #d2a8ff;
   --doc-symbol-property-fg-color: #ffa657;
   --doc-symbol-event-fg-color: #7ee787;
-  --doc-symbol-type-fg-color: #79c0ff;
+  --doc-symbol-type_alias-fg-color: #79c0ff;
+
   --doc-symbol-class-bg-color: #79c0ff1a;
   --doc-symbol-function-bg-color: #d2a8ff1a;
   --doc-symbol-method-bg-color: #d2a8ff1a;
   --doc-symbol-property-bg-color: #ffa6571a;
   --doc-symbol-event-bg-color: #7ee7871a;
-  --doc-symbol-type-bg-color: #79c0ff1a;
+  --doc-symbol-type_alias-bg-color: #79c0ff1a;
 }
 
 code.doc-symbol {
@@ -61,15 +66,62 @@ code.doc-symbol {
   font-weight: bold;
 }
 
-code.doc-symbol-class { color: var(--doc-symbol-class-fg-color); background-color: var(--doc-symbol-class-bg-color); }
-code.doc-symbol-class::after { content: "class"; }
-code.doc-symbol-function { color: var(--doc-symbol-function-fg-color); background-color: var(--doc-symbol-function-bg-color); }
-code.doc-symbol-function::after { content: "func"; }
-code.doc-symbol-method { color: var(--doc-symbol-method-fg-color); background-color: var(--doc-symbol-method-bg-color); }
-code.doc-symbol-method::after { content: "meth"; }
-code.doc-symbol-property { color: var(--doc-symbol-property-fg-color); background-color: var(--doc-symbol-property-bg-color); }
-code.doc-symbol-property::after { content: "prop"; }
-code.doc-symbol-event { color: var(--doc-symbol-event-fg-color); background-color: var(--doc-symbol-event-bg-color); }
-code.doc-symbol-event::after { content: "event"; }
-code.doc-symbol-type { color: var(--doc-symbol-type-fg-color); background-color: var(--doc-symbol-type-bg-color); }
-code.doc-symbol-type::after { content: "type"; }
+code.doc-symbol-class,
+a code.doc-symbol-class {
+  color: var(--doc-symbol-class-fg-color);
+  background-color: var(--doc-symbol-class-bg-color);
+}
+
+code.doc-symbol-class::after {
+  content: "class";
+}
+
+code.doc-symbol-function,
+a code.doc-symbol-function {
+  color: var(--doc-symbol-function-fg-color);
+  background-color: var(--doc-symbol-function-bg-color);
+}
+
+code.doc-symbol-function::after {
+  content: "func";
+}
+
+code.doc-symbol-method,
+a code.doc-symbol-method {
+  color: var(--doc-symbol-method-fg-color);
+  background-color: var(--doc-symbol-method-bg-color);
+}
+
+code.doc-symbol-method::after {
+  content: "meth";
+}
+
+code.doc-symbol-property,
+a code.doc-symbol-property {
+  color: var(--doc-symbol-property-fg-color);
+  background-color: var(--doc-symbol-property-bg-color);
+}
+
+code.doc-symbol-property::after {
+  content: "prop";
+}
+
+code.doc-symbol-event,
+a code.doc-symbol-event {
+  color: var(--doc-symbol-event-fg-color);
+  background-color: var(--doc-symbol-event-bg-color);
+}
+
+code.doc-symbol-event::after {
+  content: "event";
+}
+
+code.doc-symbol-type_alias,
+a code.doc-symbol-type_alias {
+  color: var(--doc-symbol-type_alias-fg-color);
+  background-color: var(--doc-symbol-type_alias-bg-color);
+}
+
+code.doc-symbol-type_alias::after {
+  content: "type";
+}

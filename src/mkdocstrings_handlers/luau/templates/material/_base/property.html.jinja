@@ -1,62 +1,100 @@
-{#- A Luau property.
+{#- Template for Luau properties.
+
+This template renders a Luau property or event.
+Events are properties whose type is configured in `event_types`, or which carry a custom `@tag event`.
 
 Context:
-  property: Property object.
-  root (bool)
-  root_members (bool)
-  heading_level (int)
-  config: Rendering options.
+  property (Property): The property to render.
+  root (bool): Whether this is the root object, injected with `:::` in a Markdown page.
+  heading_level (int): The HTML heading level to use.
+  config (dict): The configuration options.
 -#}
+
 {% block logs scoped %}
+  {#- Logging block.
+
+  This block can be used to log debug messages, deprecation messages, warnings, etc.
+  -#}
   {{ log.debug("Rendering " + property.path) }}
 {% endblock logs %}
 
 <div class="doc doc-object doc-attribute">
-  {% set symbol = property.kind %}
   {% with obj = property, html_id = property.path %}
+
     {% if root %}
       {% set show_full_path = config.show_root_full_path %}
-      {% set root_members = true %}
+      {% set root_members = True %}
     {% elif root_members %}
       {% set show_full_path = config.show_root_members_full_path or config.show_object_full_path %}
+      {% set root_members = False %}
     {% else %}
       {% set show_full_path = config.show_object_full_path %}
     {% endif %}
-    {% set display_name = property.path if show_full_path else property.name %}
+
+    {% set property_name = property.path if show_full_path else property.name %}
+    {#- Brief or full property name depending on configuration. -#}
+    {% set symbol_type = property.kind %}
+    {#- Symbol type: property or event. -#}
+    {% set object_type = symbol_type %}
+    {#- Object type in objects inventory. -#}
 
     {% if not root or config.show_root_heading %}
       {% filter heading(
           heading_level,
-          role=symbol,
+          role=object_type,
           id=html_id,
           class="doc doc-heading",
-          toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-' ~ symbol ~ '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') ~ (config.toc_label if config.toc_label and root else property.name),
+          toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-' + symbol_type + '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else property.name),
         ) %}
-        {% if config.show_symbol_type_heading %}<code class="doc-symbol doc-symbol-heading doc-symbol-{{ symbol }}"></code>{% endif %}
-        {% if config.heading and root %}
-          {{ config.heading }}
-        {% elif config.show_signature and not config.separate_signature %}
-          {% filter highlight(language="luau", inline=True) %}{{ property.signature }}{% endfilter %}
-        {% else %}
-          <span class="doc doc-object-name doc-attribute-name">{{ display_name }}</span>
-        {% endif %}
-        {% with labels = property.labels %}
-          {% include "labels.html.jinja" with context %}
-        {% endwith %}
+
+        {% block heading scoped %}
+          {#- Heading block.
+
+          This block renders the heading for the property.
+          -#}
+          {% if config.show_symbol_type_heading %}<code class="doc-symbol doc-symbol-heading doc-symbol-{{ symbol_type }}"></code>{% endif %}
+          {% if config.heading and root %}
+            {{ config.heading }}
+          {% elif config.show_signature and not config.separate_signature %}
+            {% filter highlight(language="luau", inline=True) %}{{ property.signature }}{% endfilter %}
+          {% else %}
+            <span class="doc doc-object-name doc-attribute-name">{{ property_name }}</span>
+          {% endif %}
+        {% endblock heading %}
+
+        {% block labels scoped %}
+          {#- Labels block.
+
+          This block renders the labels for the property.
+          -#}
+          {% with labels = property.labels %}
+            {% include "labels.html.jinja" with context %}
+          {% endwith %}
+        {% endblock labels %}
+
       {% endfilter %}
-      {% if config.show_signature and config.separate_signature %}
-        <div class="doc-signature">
-          {% filter highlight(language="luau", inline=False) %}{{ property.signature }}{% endfilter %}
-        </div>
-      {% endif %}
+
+      {% block signature scoped %}
+        {#- Signature block.
+
+        This block renders the signature for the property.
+        -#}
+        {% if config.show_signature and config.separate_signature %}
+          <div class="doc-signature">
+            {% filter highlight(language="luau", inline=False) %}{{ property.signature }}{% endfilter %}
+          </div>
+        {% endif %}
+      {% endblock signature %}
+
     {% else %}
+
       {% if config.show_root_toc_entry %}
         {% filter heading(
             heading_level,
-            role=symbol,
+            role=object_type,
             id=html_id,
             hidden=True,
-            toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-' ~ symbol ~ '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') ~ (config.toc_label if config.toc_label and root else property.name),
+            toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-' + symbol_type + '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else property.name),
           ) %}
         {% endfilter %}
       {% endif %}
@@ -64,21 +102,43 @@ Context:
     {% endif %}
 
     <div class="doc doc-contents {% if root %}first{% endif %}">
-      {% include "deprecated.html.jinja" with context %}
-      {% include "description.html.jinja" with context %}
-      {% if property.lua_type %}
-        <p class="doc doc-property-type">
-          <span class="doc-section-title">Type:</span>
-          <code>
-            {%- if config.signature_crossrefs -%}
-              {{ property.lua_type|lua_type(property.external_types) }}
-            {%- else -%}
-              {{ property.lua_type }}
-            {%- endif -%}
-          </code>
-        </p>
-      {% endif %}
-      {% include "source.html.jinja" with context %}
+      {% block contents scoped %}
+        {#- Contents block.
+
+        This block renders the contents of the property.
+        It contains other blocks that users can override.
+        Overriding the contents block allows to rearrange the order of the blocks.
+        -#}
+        {% block docstring scoped %}
+          {#- Docstring block.
+
+          This block renders the docstring for the property.
+          -#}
+          {% include "deprecated.html.jinja" with context %}
+          {% include "description.html.jinja" with context %}
+          {% if property.lua_type %}
+            <p class="doc doc-property-type">
+              <span class="doc-section-title">Type:</span>
+              <code>
+                {%- if config.signature_crossrefs -%}
+                  {{ property.lua_type|lua_type(property.external_types) }}
+                {%- else -%}
+                  {{ property.lua_type }}
+                {%- endif -%}
+              </code>
+            </p>
+          {% endif %}
+        {% endblock docstring %}
+
+        {% block source scoped %}
+          {#- Source block.
+
+          This block renders the source code for the property.
+          -#}
+          {% include "source.html.jinja" with context %}
+        {% endblock source %}
+      {% endblock contents %}
     </div>
+
   {% endwith %}
 </div>

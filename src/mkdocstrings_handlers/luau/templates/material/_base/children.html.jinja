@@ -1,13 +1,24 @@
-{#- Members of a class.
+{#- Template for class members.
+
+This template renders the visible members of a class, grouped by kind.
 
 Context:
-  class: Parent class.
+  class (Class): The parent class.
   members: Grouped visible members.
   html_id (str): Parent anchor.
   heading_level (int): Heading level for category titles.
-  root_members (bool)
-  config: Rendering options.
+  root_members (bool): Whether these are members of the root object.
+  config (dict): The configuration options.
 -#}
+
+{% block logs scoped %}
+  {#- Logging block.
+
+  This block can be used to log debug messages, deprecation messages, warnings, etc.
+  -#}
+  {{ log.debug("Rendering children of " + class.path) }}
+{% endblock logs %}
+
 {% set extra = 1 if config.show_category_heading else 0 %}
 <div class="doc doc-children">
   {% if members.properties %}
@@ -15,7 +26,7 @@ Context:
       {% filter heading(heading_level, id=html_id ~ "-properties", skip_inventory=True) %}Properties{% endfilter %}
     {% endif %}
     {% for item in members.properties %}
-      {% with property = item, root = false, heading_level = heading_level + extra %}
+      {% with property = item, root = False, heading_level = heading_level + extra %}
         {% include "property.html.jinja" with context %}
       {% endwith %}
     {% endfor %}
@@ -26,7 +37,7 @@ Context:
       {% filter heading(heading_level, id=html_id ~ "-events", skip_inventory=True) %}Events{% endfilter %}
     {% endif %}
     {% for item in members.events %}
-      {% with property = item, root = false, heading_level = heading_level + extra %}
+      {% with property = item, root = False, heading_level = heading_level + extra %}
         {% include "property.html.jinja" with context %}
       {% endwith %}
     {% endfor %}
@@ -37,8 +48,8 @@ Context:
       {% filter heading(heading_level, id=html_id ~ "-types", skip_inventory=True) %}Types{% endfilter %}
     {% endif %}
     {% for item in members.types %}
-      {% with typedef = item, root = false, heading_level = heading_level + extra %}
-        {% include "type.html.jinja" with context %}
+      {% with type_alias = item, root = False, heading_level = heading_level + extra %}
+        {% include "type_alias.html.jinja" with context %}
       {% endwith %}
     {% endfor %}
   {% endif %}
@@ -48,7 +59,7 @@ Context:
       {% filter heading(heading_level, id=html_id ~ "-functions", skip_inventory=True) %}Functions{% endfilter %}
     {% endif %}
     {% for item in members.functions %}
-      {% with function = item, root = false, heading_level = heading_level + extra %}
+      {% with function = item, root = False, heading_level = heading_level + extra %}
         {% include "function.html.jinja" with context %}
       {% endwith %}
     {% endfor %}
@@ -59,7 +70,7 @@ Context:
       {% filter heading(heading_level, id=html_id ~ "-methods", skip_inventory=True) %}Methods{% endfilter %}
     {% endif %}
     {% for item in members.methods %}
-      {% with function = item, root = false, heading_level = heading_level + extra %}
+      {% with function = item, root = False, heading_level = heading_level + extra %}
         {% include "function.html.jinja" with context %}
       {% endwith %}
     {% endfor %}

@@ -39,7 +39,7 @@ _TEMPLATES: dict[str, tuple[str, str]] = {
     "method": ("function.html.jinja", "function"),
     "property": ("property.html.jinja", "property"),
     "event": ("property.html.jinja", "property"),
-    "type": ("type.html.jinja", "typedef"),
+    "type": ("type_alias.html.jinja", "type_alias"),
 }
 
 
@@ -95,11 +95,13 @@ class LuauHandler(BaseHandler):
     ) -> Iterator[tuple[str, str]]:
         """Yield items and their URLs from an inventory file streamed from `in_file`.
 
-        Parameters:
+        This implements mkdocstrings' `load_inventory` "protocol" (see [`mkdocstrings.BaseHandler.load_inventory`][]).
+
+        Arguments:
             in_file: The binary file-like object to read the inventory from.
             url: The URL that this file is being streamed from (used to guess `base_url`).
             base_url: The URL that this inventory's sub-paths are relative to.
-            domains: Domains to keep. Defaults to `luau`.
+            domains: A list of domain strings to filter the inventory by, when not passed, "luau" will be used.
             **kwargs: Ignore additional arguments passed from the config.
 
         Yields:
@@ -211,7 +213,10 @@ class LuauHandler(BaseHandler):
             raise CollectionError(
                 "Configure the luau handler with `json` (Moonwave JSON) or `paths` (sources for moonwave-extractor).",
             )
-        return load_library(payload)
+        library = load_library(payload)
+        collected = sorted(item.path for item in library.objects.values() if item.kind == "class")
+        _logger.debug(f"Collected {', '.join(collected)}")
+        return library
 
 
 def _select_members(item: Class, options: LuauOptions) -> dict[str, list[DocItem]]:
