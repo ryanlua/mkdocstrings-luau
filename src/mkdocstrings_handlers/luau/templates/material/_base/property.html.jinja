@@ -12,7 +12,7 @@ Context:
 {% endblock logs %}
 
 <div class="doc doc-object doc-attribute">
-  {% set symbol = member_symbol|default("property") %}
+  {% set symbol = property.kind %}
   {% with obj = property, html_id = property.path %}
     {% if root %}
       {% set show_full_path = config.show_root_full_path %}

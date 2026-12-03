@@ -33,7 +33,7 @@ plugins:
 
 - **:octicons-package-24: Type [`bool`][] :material-equal: `True`{ title="default value" }**
 
-Show the `path:line` Moonwave recorded. When that file exists under [`base`][setting-base], the declaration is included: one line for properties and types, and the following block for functions.
+Show the `path:line` Moonwave recorded for the object.
 
 [](){ #option-show_signature }
 ## `show_signature`

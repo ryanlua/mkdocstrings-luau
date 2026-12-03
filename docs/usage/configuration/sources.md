@@ -7,7 +7,7 @@ These settings live on the handler itself, next to `options`, because they descr
 
 - **:octicons-package-24: Type [`str`][] :material-equal: `"moonwave-extractor"`{ title="default value" }**
 
-Path or command name of the Moonwave extractor binary. The handler runs `extractor extract <path> --base <base>` for each entry in [`paths`][setting-paths].
+Path or command name of the Moonwave extractor binary. The handler runs `extractor extract <path> --base <project directory>` for each entry in [`paths`][setting-paths].
 
 ```yaml title="mkdocs.yml"
 plugins:
@@ -31,7 +31,7 @@ Ignored when [`json`][setting-json] is set.
 
 - **:octicons-package-24: Type [`str`][] :material-equal: `""`{ title="default value" }**
 
-Path to a JSON file already produced by `moonwave-extractor`. When this is non-empty, the extractor is not run. The file must be an array of class objects (a single class object is accepted too).
+Path to a JSON file already produced by `moonwave-extractor`. When this is non-empty, the extractor is not run. The file must be an array of class objects.
 
 ```yaml title="mkdocs.yml"
 plugins:
@@ -40,13 +40,6 @@ plugins:
       luau:
         json: docs/api.json
 ```
-
-[](){ #setting-base }
-## `base`
-
-- **:octicons-package-24: Type [`str`][] :material-equal: `""`{ title="default value" }**
-
-Directory passed as `--base`. Source paths in the JSON are relative to it, and the handler reads those files from there when [`show_source`][option-show_source] can show the declaration. An empty value means the directory that contains `mkdocs.yml`.
 
 [](){ #setting-inventories }
 ## `inventories`

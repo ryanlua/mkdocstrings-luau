@@ -17,23 +17,12 @@ class Source:
     """1-based line number reported by Moonwave."""
 
     path: str
-    """Path relative to the extractor base directory."""
-
-    text: str | None = None
-    """Source excerpt, when the file is available on disk."""
-
-    text_line: int | None = None
-    """1-based line where `text` starts. Differs from `line` when an assignment resolves to a function."""
-
-    @property
-    def display_line(self) -> int:
-        """Return the line number the excerpt should be numbered from."""
-        return self.line if self.text_line is None else self.text_line
+    """Path relative to the project directory."""
 
     @property
     def label(self) -> str:
-        """Return `path:line` for the excerpt."""
-        return f"{self.path}:{self.display_line}"
+        """Return `path:line`."""
+        return f"{self.path}:{self.line}"
 
 
 @dataclass(eq=False)
@@ -118,29 +107,6 @@ class FieldInfo:
     """Field description. May be empty."""
 
 
-def _common_labels(
-    *,
-    deprecated: Deprecated | None,
-    private: bool,
-    unreleased: bool,
-    ignore: bool,
-    realm: tuple[str, ...],
-    tags: tuple[str, ...],
-) -> list[str]:
-    labels: list[str] = []
-    if deprecated is not None:
-        labels.append("deprecated")
-    if private:
-        labels.append("private")
-    if unreleased:
-        labels.append("unreleased")
-    if ignore:
-        labels.append("ignored")
-    labels.extend(realm)
-    labels.extend(tags)
-    return labels
-
-
 @dataclass(eq=False)
 class DocItem:
     """Shared fields of every documented Luau object."""
@@ -152,7 +118,7 @@ class DocItem:
     """Canonical identifier, such as `Vector3` or `Vector3.dot`."""
 
     kind: str
-    """One of `class`, `function`, `method`, `property`, or `type`."""
+    """One of `class`, `function`, `method`, `property`, `event`, or `type`."""
 
     description: str
     """Markdown description."""
@@ -190,51 +156,27 @@ class DocItem:
     @property
     def labels(self) -> list[str]:
         """Labels rendered next to the heading."""
-        return _common_labels(
-            deprecated=self.deprecated,
-            private=self.private,
-            unreleased=self.unreleased,
-            ignore=self.ignore,
-            realm=self.realm,
-            tags=self.tags,
-        )
+        flags = {
+            "deprecated": self.deprecated is not None,
+            "private": self.private,
+            "unreleased": self.unreleased,
+            "ignored": self.ignore,
+        }
+        return [label for label, enabled in flags.items() if enabled] + [*self.realm, *self.tags]
 
 
 def _format_parameter(parameter: Parameter) -> str:
-    name = parameter.display_name
-    if parameter.name == "...":
-        name = "..."
     if not parameter.lua_type:
         return parameter.name
-    lua_type = parameter.lua_type
-    if parameter.optional and not lua_type.endswith("?"):
-        lua_type = f"{lua_type}?"
-    return f"{name}: {lua_type}"
-
-
-def is_absent_return(lua_type: str) -> bool:
-    """Whether a Moonwave return type means "no value".
-
-    `@return ()` is how callers record an empty return list. It should not become a row.
-
-    Parameters:
-        lua_type: Return type text from Moonwave.
-
-    Returns:
-        True for `()` and whitespace-only variants of it.
-    """
-    compact = "".join(lua_type.split())
-    return compact == "()"
+    optional = "?" if parameter.optional and not parameter.lua_type.endswith("?") else ""
+    return f"{parameter.display_name}: {parameter.lua_type}{optional}"
 
 
 def _format_returns(returns: tuple[ReturnValue, ...]) -> str:
-    types = [item.lua_type for item in returns if item.lua_type and not is_absent_return(item.lua_type)]
-    if not types:
-        return ""
-    if len(types) == 1:
-        return f": {types[0]}"
-    joined = ", ".join(types)
-    return f": ({joined})"
+    types = [item.lua_type for item in returns if item.lua_type]
+    if len(types) > 1:
+        return f": ({', '.join(types)})"
+    return f": {types[0]}" if types else ""
 
 
 @dataclass(eq=False)
@@ -257,14 +199,6 @@ class Function(DocItem):
     """Whether `@yields` was set."""
 
     @property
-    def visible_returns(self) -> tuple[ReturnValue, ...]:
-        """Return values worth rendering.
-
-        Empty `()` returns are omitted.
-        """
-        return tuple(item for item in self.returns if not is_absent_return(item.lua_type))
-
-    @property
     def labels(self) -> list[str]:
         """Labels rendered next to the heading."""
         labels = super().labels
@@ -277,15 +211,10 @@ class Function(DocItem):
     @property
     def signature(self) -> str:
         """Luau signature, using `:` for methods and `.` for functions."""
-        owner = self.parent.name if self.parent is not None else ""
-        if self.name == "__call":
-            head = f"function {owner}" if owner else "function __call"
-        elif self.kind == "method":
-            head = f"function {owner}:{self.name}" if owner else f"function {self.name}"
-        elif owner:
-            head = f"function {owner}.{self.name}"
-        else:
-            head = f"function {self.name}"
+        owner = self.parent.name if self.parent else ""
+        head = f"function {owner}"
+        if self.name != "__call":
+            head += f"{':' if self.kind == 'method' else '.'}{self.name}"
         parameters = ", ".join(_format_parameter(parameter) for parameter in self.parameters)
         return f"{head}({parameters}){_format_returns(self.returns)}"
 

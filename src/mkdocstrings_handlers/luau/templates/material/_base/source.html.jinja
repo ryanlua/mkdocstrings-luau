@@ -1,15 +1,9 @@
-{#- Source location and, when the file is readable, the declaration.
+{#- Source location of an object.
 
 Context:
   obj: Documented object.
   config: Rendering options.
-  html_id (str)
 -#}
 {% if config.show_source and obj.source %}
-  <details class="mkdocstrings-source">
-    <summary>Source in <code>{{ obj.source.label }}</code></summary>
-    {% if obj.source.text %}
-      {{ obj.source.text|highlight(language="luau", linestart=obj.source.display_line, linenums=True, id_prefix=html_id ~ "--source--") }}
-    {% endif %}
-  </details>
+  <p class="doc doc-source"><span class="doc-section-title">Source:</span> <code>{{ obj.source.label }}</code></p>
 {% endif %}

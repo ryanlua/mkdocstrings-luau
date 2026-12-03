@@ -5,14 +5,16 @@ from __future__ import annotations
 import posixpath
 import re
 from dataclasses import replace
+from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, ClassVar
 
 from mkdocs.exceptions import PluginError
 from mkdocstrings import BaseHandler, CollectionError, CollectorItem, Inventory, get_logger
 
-from mkdocstrings_handlers.luau._internal._models import Class, DocItem, Function, Property
+from mkdocstrings_handlers.luau._internal._models import Class, DocItem, Property
 from mkdocstrings_handlers.luau._internal._moonwave import (
+    Library,
     format_lua_type,
     linkify_markdown,
     load_library,
@@ -36,6 +38,7 @@ _TEMPLATES: dict[str, tuple[str, str]] = {
     "function": ("function.html.jinja", "function"),
     "method": ("function.html.jinja", "function"),
     "property": ("property.html.jinja", "property"),
+    "event": ("property.html.jinja", "property"),
     "type": ("type.html.jinja", "typedef"),
 }
 
@@ -71,10 +74,6 @@ class LuauHandler(BaseHandler):
         """The base directory of the project."""
         self.global_options = config.options
         """The global configuration options."""
-
-        self._collected: dict[str, CollectorItem] = {}
-        self._library: Any = None
-        self._library_key: tuple[Any, ...] | None = None
 
     def get_inventory_urls(self) -> list[tuple[str, dict[str, Any]]]:
         """Return inventory URLs configured for this handler.
@@ -138,14 +137,10 @@ class LuauHandler(BaseHandler):
         Returns:
             The documented class or member.
         """
-        library = self._load_library()
-        try:
-            return library.resolve(identifier)
-        except KeyError as error:
-            known = ", ".join(sorted(library.objects))
-            raise CollectionError(
-                f"Could not find Luau object {identifier!r}. Known objects: {known}",
-            ) from error
+        if item := self._library.find(identifier):
+            return item
+        known = ", ".join(sorted(self._library.objects))
+        raise CollectionError(f"Could not find Luau object {identifier!r}. Known objects: {known}")
 
     def render(self, data: CollectorItem, options: LuauOptions, *, locale: str | None = None) -> str:  # noqa: ARG002
         """Render a template using provided data and configuration options.
@@ -158,10 +153,9 @@ class LuauHandler(BaseHandler):
         Returns:
             Rendered HTML.
         """
-        try:
-            template_name, variable = _TEMPLATES[data.kind]
-        except KeyError as error:
-            raise CollectionError(f"Don't know how to render {data.kind!r}") from error
+        if isinstance(data, Property) and _is_event(data, options.event_types):
+            data = replace(data, kind="event")
+        template_name, variable = _TEMPLATES[data.kind]
         context: dict[str, Any] = {
             "config": options,
             variable: data,
@@ -170,8 +164,6 @@ class LuauHandler(BaseHandler):
         }
         if isinstance(data, Class):
             context["members"] = _select_members(data, options)
-        if isinstance(data, Property) and _is_event(data, options.event_types):
-            context["member_symbol"] = "event"
         return self.env.get_template(template_name).render(**context)
 
     def get_aliases(self, identifier: str) -> tuple[str, ...]:
@@ -183,18 +175,12 @@ class LuauHandler(BaseHandler):
         Returns:
             The canonical path and, for methods, the colon spelling `Class:method`.
         """
-        item = self._collected.get(identifier)
-        if item is None and self._library is not None:
-            try:
-                item = self._library.resolve(identifier)
-            except KeyError:
-                return ()
+        item = self._library.find(identifier)
         if item is None:
             return ()
-        aliases = [item.path]
-        if isinstance(item, Function) and item.kind == "method" and item.parent is not None:
-            aliases.append(f"{item.parent.name}:{item.name}")
-        return tuple(dict.fromkeys(aliases))
+        if item.kind == "method" and item.parent:
+            return (item.path, f"{item.parent.name}:{item.name}")
+        return (item.path,)
 
     def update_env(self, config: dict) -> None:  # noqa: ARG002
         """Update the Jinja environment with any custom settings/filters/options for this handler.
@@ -212,37 +198,20 @@ class LuauHandler(BaseHandler):
         return format_lua_type(lua_type, self._library, external)
 
     def _moonwave_markdown(self, text: str, heading_level: int, html_id: str = "") -> Markup:
-        linked = linkify_markdown(text or "", self._library)
-        return self.do_convert_markdown(linked, heading_level, html_id)
+        return self.do_convert_markdown(linkify_markdown(text, self._library), heading_level, html_id)
 
-    def _load_library(self) -> Any:
-        base = self._resolve(self.config.base) if self.config.base else self.base_dir
-        paths = tuple(self._resolve(path) for path in self.config.paths)
-        key = (self.config.json, paths, self.config.extractor, str(base))
-        if self._library is not None and self._library_key == key:
-            return self._library
-
+    @cached_property
+    def _library(self) -> Library:
         if self.config.json:
-            payload = read_json(self._resolve(self.config.json))
-        elif paths:
-            payload = run_extractor(self.config.extractor, paths, base=base)
+            payload = read_json(self.base_dir / self.config.json)
+        elif self.config.paths:
+            paths = [self.base_dir / path for path in self.config.paths]
+            payload = run_extractor(self.config.extractor, paths, self.base_dir)
         else:
             raise CollectionError(
                 "Configure the luau handler with `json` (Moonwave JSON) or `paths` (sources for moonwave-extractor).",
             )
-
-        library = load_library(payload, base_dir=base)
-        self._library = library
-        self._library_key = key
-        self._collected = dict(library.objects)
-        _logger.debug("Loaded %s Luau objects", len(library.objects))
-        return library
-
-    def _resolve(self, value: str) -> Path:
-        path = Path(value)
-        if path.is_absolute():
-            return path
-        return (self.base_dir / path).resolve()
+        return load_library(payload)
 
 
 def _select_members(item: Class, options: LuauOptions) -> dict[str, list[DocItem]]:
@@ -252,7 +221,7 @@ def _select_members(item: Class, options: LuauOptions) -> dict[str, list[DocItem
     for member in item.properties:
         if not _visible(member, options):
             continue
-        if isinstance(member, Property) and _is_event(member, options.event_types):
+        if _is_event(member, options.event_types):
             events.append(replace(member, kind="event"))
         else:
             properties.append(member)
@@ -271,12 +240,7 @@ def _is_event(item: Property, event_types: list[str]) -> bool:
     Moonwave has no `@event` tag. A custom `@tag event` counts, as does a type whose
     name is configured in `event_types` (BindableEvent, RBXScriptSignal, and Signal by default).
     """
-    if "event" in item.tags:
-        return True
-    if not event_types:
-        return False
-    names = set(event_types)
-    return any(token in names for token in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", item.lua_type))
+    return "event" in item.tags or not set(event_types).isdisjoint(re.findall(r"\w+", item.lua_type))
 
 
 def _visible(item: DocItem, options: LuauOptions) -> bool:

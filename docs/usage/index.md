@@ -42,7 +42,7 @@ plugins:
         json: docs/api.json
 ```
 
-`json` wins when both are set. Paths inside the JSON are relative to `base` (the extractor's `--base`), which defaults to the directory that contains `mkdocs.yml`.
+`json` wins when both are set. Relative `paths` and `json` locations are resolved from the directory that contains `mkdocs.yml`.
 
 ## Document a class
 
@@ -97,6 +97,6 @@ Moonwave's extractor does the parsing. This handler does not read Luau itself, a
 - There is no class inheritance. `@class` does not record a base class.
 - Roblox engine types (such as `Instance` or `Player`) are not linked unless you document them or declare them with `@external`.
 - Parameters have no default values. Returns have a type and a description, not a name.
-- Source excerpts are the declaration line for properties and types, and the following block for functions, when the file from `source.path` can be read. The JSON itself only includes the path and line.
+- Source locations are the `path:line` Moonwave records. The declaration itself is not shown.
 - Templates are written for the Material theme. MkDocs and Read the Docs themes fall back to those templates.
 - If the same class is extracted from more than one path, members are concatenated. Two members with the same name are an error.

@@ -53,7 +53,6 @@ pip install mkdocstrings-luau
   of Contents (especially nice with the Material theme). Cross-reference objects with the classic Markdown syntax:
   `[this object][Class.member]` or Moonwave-style `[Class:method]`.
 
-- **Source code display:** *mkdocstrings* can add a collapsible section with the highlighted declaration source
-  for the Luau object.
+- **Source locations:** each object can show the `path:line` where it is declared.
 
 <!-- --8<-- [end:footer] -->

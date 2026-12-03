@@ -26,7 +26,7 @@ Context:
       {% filter heading(heading_level, id=html_id ~ "-events", skip_inventory=True) %}Events{% endfilter %}
     {% endif %}
     {% for item in members.events %}
-      {% with property = item, member_symbol = "event", root = false, heading_level = heading_level + extra %}
+      {% with property = item, root = false, heading_level = heading_level + extra %}
         {% include "property.html.jinja" with context %}
       {% endwith %}
     {% endfor %}
