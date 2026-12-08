@@ -4,11 +4,11 @@
 
 <p align="center">A Luau handler for <a href="https://github.com/mkdocstrings/mkdocstrings"><i>mkdocstrings</i></a>.</p>
 
-<!-- --8<-- [end:header] -->
-
 [![ci](https://github.com/ryanlua/mkdocstrings-luau/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanlua/mkdocstrings-luau/actions/workflows/ci.yml)
 [![documentation](https://img.shields.io/badge/docs-mkdocs-708FCC.svg?style=flat)](https://ryanlua.github.io/mkdocstrings-luau/)
 [![pypi version](https://img.shields.io/pypi/v/mkdocstrings-luau.svg)](https://pypi.org/project/mkdocstrings-luau/)
+
+<!-- --8<-- [end:header] -->
 
 ---
 
