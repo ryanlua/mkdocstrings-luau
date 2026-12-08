@@ -27,6 +27,35 @@ plugins:
       show_category_heading: false
 ```
 
+/// admonition | Preview
+    type: preview
+
+//// tab | With category headings
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2>Properties</h2>
+<h3><code>X</code></h3>
+<p>Description of the property.</p>
+<h2>Functions</h2>
+<h3><code>new</code></h3>
+<p>Description of the function.</p>
+<h2>Methods</h2>
+<h3><code>dot</code></h3>
+<p>Description of the method.</p>
+////
+
+//// tab | Without category headings
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>X</code></h2>
+<p>Description of the property.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+<h2><code>dot</code></h2>
+<p>Description of the method.</p>
+////
+///
+
 [](){ #option-event_types }
 ## `event_types`
 
@@ -54,6 +83,33 @@ plugins:
       event_types: []
 ```
 
+/// admonition | Preview
+    type: preview
+
+//// tab | With matching `event_types`
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2>Properties</h2>
+<h3><code>X</code></h3>
+<p>Description of the property.</p>
+<h2>Events</h2>
+<h3><code>Changed</code></h3>
+<p><code>RBXScriptSignal</code></p>
+<p>Description of the event.</p>
+////
+
+//// tab | With `event_types: []`
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2>Properties</h2>
+<h3><code>X</code></h3>
+<p>Description of the property.</p>
+<h3><code>Changed</code></h3>
+<p><code>RBXScriptSignal</code></p>
+<p>Description of the property.</p>
+////
+///
+
 [](){ #option-summary }
 ## `summary`
 
@@ -75,6 +131,49 @@ plugins:
     options:
       summary: false
 ```
+
+/// admonition | Preview
+    type: preview
+
+//// tab | With summary
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<p><span class="doc-section-title">Summary</span></p>
+<table>
+  <thead>
+    <tr><th>Name</th><th>Kind</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>X</code></td><td><code>property</code></td><td>Description of the property.</td></tr>
+    <tr><td><code>new</code></td><td><code>function</code></td><td>Description of the function.</td></tr>
+    <tr><td><code>dot</code></td><td><code>method</code></td><td>Description of the method.</td></tr>
+  </tbody>
+</table>
+<h2>Properties</h2>
+<h3><code>X</code></h3>
+<p>Description of the property.</p>
+<h2>Functions</h2>
+<h3><code>new</code></h3>
+<p>Description of the function.</p>
+<h2>Methods</h2>
+<h3><code>dot</code></h3>
+<p>Description of the method.</p>
+////
+
+//// tab | Without summary
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2>Properties</h2>
+<h3><code>X</code></h3>
+<p>Description of the property.</p>
+<h2>Functions</h2>
+<h3><code>new</code></h3>
+<p>Description of the function.</p>
+<h2>Methods</h2>
+<h3><code>dot</code></h3>
+<p>Description of the method.</p>
+////
+///
 
 [](){ #option-show_private }
 ## `show_private`
@@ -98,6 +197,26 @@ plugins:
       show_private: true
 ```
 
+/// admonition | Preview
+    type: preview
+
+//// tab | Without private members
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+
+//// tab | With private members
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>_internal</code></h2>
+<p>Description of the private function.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+///
+
 [](){ #option-show_unreleased }
 ## `show_unreleased`
 
@@ -120,6 +239,26 @@ plugins:
       show_unreleased: true
 ```
 
+/// admonition | Preview
+    type: preview
+
+//// tab | Without unreleased members
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+
+//// tab | With unreleased members
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+<h2><code>lerp</code></h2>
+<p>Description of the unreleased method.</p>
+////
+///
+
 [](){ #option-show_ignored }
 ## `show_ignored`
 
@@ -141,6 +280,26 @@ plugins:
     options:
       show_ignored: true
 ```
+
+/// admonition | Preview
+    type: preview
+
+//// tab | Without ignored members
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+
+//// tab | With ignored members
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+<h2><code>deprecatedHelper</code></h2>
+<p>Description of the ignored function.</p>
+////
+///
 
 [](){ #option-members }
 ## `members`
@@ -171,6 +330,35 @@ plugins:
       - dot
 ```
 
+/// admonition | Preview
+    type: preview
+
+//// tab | With `members: null` (default)
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>X</code></h2>
+<p>Description of the property.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+<h2><code>dot</code></h2>
+<p>Description of the method.</p>
+////
+
+//// tab | With `members: false` or `members: []`
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+////
+
+//// tab | With `members: [new, dot]`
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+<h2><code>dot</code></h2>
+<p>Description of the method.</p>
+////
+///
+
 [](){ #option-filters }
 ## `filters`
 
@@ -197,6 +385,37 @@ plugins:
       - "!^_"
 ```
 
+/// admonition | Preview
+    type: preview
+
+//// tab | With `filters: []`
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>X</code></h2>
+<p>Description of the property.</p>
+<h2><code>_scratch</code></h2>
+<p>Description of the helper.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+
+//// tab | With `filters: ["!^_"]`
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>X</code></h2>
+<p>Description of the property.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+
+//// tab | With `filters: ["new"]`
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+///
+
 [](){ #option-members_order }
 ## `members_order`
 
@@ -222,3 +441,29 @@ plugins:
     options:
       members_order: alphabetical
 ```
+
+/// admonition | Preview
+    type: preview
+
+//// tab | With source order
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+<h2><code>dot</code></h2>
+<p>Description of the method.</p>
+<h2><code>Cross</code></h2>
+<p>Description of the method.</p>
+////
+
+//// tab | With alphabetical order
+<h1><code>Vector3</code></h1>
+<p>Description of the class.</p>
+<h2><code>Cross</code></h2>
+<p>Description of the method.</p>
+<h2><code>dot</code></h2>
+<p>Description of the method.</p>
+<h2><code>new</code></h2>
+<p>Description of the function.</p>
+////
+///
