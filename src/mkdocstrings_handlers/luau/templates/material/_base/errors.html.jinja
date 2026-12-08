@@ -1,7 +1,7 @@
-{#- Template for "Errors" sections in docstrings.
+{#- Template for "Errors" sections in doc comments.
 
 This template renders a list of documented errors in the format
-specified with the [`docstring_section_style`][] configuration option.
+specified with the [`doc_comment_section_style`][] configuration option.
 
 Context:
   function (Function): The function or method to render.
@@ -19,7 +19,7 @@ Context:
     {{ log.debug("Rendering errors section") }}
   {% endblock logs %}
 
-  {% if config.docstring_section_style == "table" %}
+  {% if config.doc_comment_section_style == "table" %}
     {% block table_style scoped %}
       {#- Block for the `table` section style. -#}
       <p><span class="doc-section-title">Errors:</span></p>
@@ -50,7 +50,7 @@ Context:
         </tbody>
       </table>
     {% endblock table_style %}
-  {% elif config.docstring_section_style == "list" %}
+  {% elif config.doc_comment_section_style == "list" %}
     {% block list_style scoped %}
       {#- Block for the `list` section style. -#}
       <p><span class="doc-section-title">Errors:</span></p>

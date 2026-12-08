@@ -91,7 +91,7 @@ class LuauInputOptions:
         bool,
         _Field(
             group="headings",
-            description="Show the symbol type in headings (e.g. mod, class, meth, func and attr).",
+            description="Show the symbol type in headings (e.g. class, function, method, property, event, type).",
         ),
     ] = False
 
@@ -99,7 +99,7 @@ class LuauInputOptions:
         bool,
         _Field(
             group="headings",
-            description="Show the symbol type in the Table of Contents (e.g. mod, class, methd, func and attr).",
+            description="Show the symbol type in the Table of Contents (e.g. class, function, method, property, event, type).",
         ),
     ] = False
 
@@ -266,7 +266,7 @@ class LuauInputOptions:
         ),
     ] = "source"
 
-    docstring_section_style: Annotated[
+    doc_comment_section_style: Annotated[
         Literal["table", "list"],
         _Field(
             group="general",
@@ -322,11 +322,6 @@ class _Inventory:
 @dataclass(frozen=True, kw_only=True)
 class LuauInputConfig:
     """Luau handler configuration."""
-
-    extractor: Annotated[
-        str,
-        _Field(description="Path or name of the `moonwave-extractor` executable."),
-    ] = "moonwave-extractor"
 
     paths: Annotated[
         list[str],

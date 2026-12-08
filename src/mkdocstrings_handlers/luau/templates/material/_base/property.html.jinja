@@ -18,7 +18,7 @@ Context:
   {{ log.debug("Rendering " + property.path) }}
 {% endblock logs %}
 
-<div class="doc doc-object doc-attribute">
+<div class="doc doc-object doc-property">
   {% with obj = property, html_id = property.path %}
 
     {% if root %}
@@ -44,7 +44,7 @@ Context:
           role=object_type,
           id=html_id,
           class="doc doc-heading",
-          toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-' + symbol_type + '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else property.name),
+          toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-luau-' + symbol_type + '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else property.name),
         ) %}
 
         {% block heading scoped %}
@@ -52,13 +52,13 @@ Context:
 
           This block renders the heading for the property.
           -#}
-          {% if config.show_symbol_type_heading %}<code class="doc-symbol doc-symbol-heading doc-symbol-{{ symbol_type }}"></code>{% endif %}
+          {% if config.show_symbol_type_heading %}<code class="doc-symbol doc-symbol-heading doc-symbol-luau-{{ symbol_type }}"></code>{% endif %}
           {% if config.heading and root %}
             {{ config.heading }}
           {% elif config.show_signature and not config.separate_signature %}
             {% filter highlight(language="luau", inline=True) %}{{ property.signature }}{% endfilter %}
           {% else %}
-            <span class="doc doc-object-name doc-attribute-name">{{ property_name }}</span>
+            <span class="doc doc-object-name doc-property-name">{{ property_name }}</span>
           {% endif %}
         {% endblock heading %}
 
@@ -94,7 +94,7 @@ Context:
             role=object_type,
             id=html_id,
             hidden=True,
-            toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-' + symbol_type + '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else property.name),
+            toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-luau-' + symbol_type + '"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else property.name),
           ) %}
         {% endfilter %}
       {% endif %}
@@ -109,10 +109,10 @@ Context:
         It contains other blocks that users can override.
         Overriding the contents block allows to rearrange the order of the blocks.
         -#}
-        {% block docstring scoped %}
-          {#- Docstring block.
+        {% block doc_comment scoped %}
+          {#- Doc comment block.
 
-          This block renders the docstring for the property.
+          This block renders the Moonwave doc comment for the property.
           -#}
           {% include "deprecated.html.jinja" with context %}
           {% include "description.html.jinja" with context %}
@@ -128,7 +128,7 @@ Context:
               </code>
             </p>
           {% endif %}
-        {% endblock docstring %}
+        {% endblock doc_comment %}
 
         {% block source scoped %}
           {#- Source block.

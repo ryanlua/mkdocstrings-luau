@@ -208,7 +208,7 @@ class LuauHandler(BaseHandler):
             payload = read_json(self.base_dir / self.config.json)
         elif self.config.paths:
             paths = [self.base_dir / path for path in self.config.paths]
-            payload = run_extractor(self.config.extractor, paths, self.base_dir)
+            payload = run_extractor(paths, self.base_dir)
         else:
             raise CollectionError(
                 "Configure the luau handler with `json` (Moonwave JSON) or `paths` (sources for moonwave-extractor).",

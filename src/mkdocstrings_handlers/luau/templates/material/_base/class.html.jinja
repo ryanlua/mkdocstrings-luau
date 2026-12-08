@@ -43,7 +43,7 @@ Context:
           role=object_type,
           id=html_id,
           class="doc doc-heading",
-          toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else class.name),
+          toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-luau-class"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else class.name),
         ) %}
 
         {% block heading scoped %}
@@ -51,7 +51,7 @@ Context:
 
           This block renders the heading for the class.
           -#}
-          {% if config.show_symbol_type_heading %}<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>{% endif %}
+          {% if config.show_symbol_type_heading %}<code class="doc-symbol doc-symbol-heading doc-symbol-luau-class"></code>{% endif %}
           {% if config.heading and root %}
             {{ config.heading }}
           {% else %}
@@ -86,7 +86,7 @@ Context:
             role=object_type,
             id=html_id,
             hidden=True,
-            toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else class.name),
+            toc_label=(('<code class="doc-symbol doc-symbol-toc doc-symbol-luau-class"></code>&nbsp;')|safe if config.show_symbol_type_toc else '') + (config.toc_label if config.toc_label and root else class.name),
           ) %}
         {% endfilter %}
       {% endif %}
@@ -101,15 +101,15 @@ Context:
         It contains other blocks that users can override.
         Overriding the contents block allows to rearrange the order of the blocks.
         -#}
-        {% block docstring scoped %}
-          {#- Docstring block.
+        {% block doc_comment scoped %}
+          {#- Doc comment block.
 
-          This block renders the docstring for the class.
+          This block renders the Moonwave doc comment for the class.
           -#}
           {% include "deprecated.html.jinja" with context %}
           {% include "description.html.jinja" with context %}
           {% include "summary.html.jinja" with context %}
-        {% endblock docstring %}
+        {% endblock doc_comment %}
 
         {% block source scoped %}
           {#- Source block.

@@ -99,11 +99,13 @@ def read_json(path: Path) -> list[dict[str, Any]]:
         raise CollectionError(f"Could not read Moonwave JSON {path}: {error}") from error
 
 
-def run_extractor(binary: str, paths: Iterable[Path], base: Path) -> list[dict[str, Any]]:
+_EXTRACTOR = "moonwave-extractor"
+
+
+def run_extractor(paths: Iterable[Path], base: Path) -> list[dict[str, Any]]:
     """Run `moonwave-extractor extract` on each path and merge the classes.
 
     Parameters:
-        binary: Executable name or path.
         paths: Files or directories to extract.
         base: Value of `--base`. Source paths in the JSON are relative to this directory.
 
@@ -117,7 +119,7 @@ def run_extractor(binary: str, paths: Iterable[Path], base: Path) -> list[dict[s
     for path in paths:
         try:
             completed = subprocess.run(  # noqa: S603
-                [binary, "extract", str(path), "--base", str(base)],
+                [_EXTRACTOR, "extract", str(path), "--base", str(base)],
                 capture_output=True,
                 text=True,
                 check=True,
@@ -137,7 +139,7 @@ def linkify_markdown(text: str, library: Library) -> str:
     """Turn Moonwave shortcut links into HTML the autorefs plugin understands.
 
     Parameters:
-        text: A Moonwave description.
+        text: Markdown from a Moonwave doc comment (description or tag prose).
         library: Indexed objects used to resolve `[Class.member]` labels.
 
     Returns:
