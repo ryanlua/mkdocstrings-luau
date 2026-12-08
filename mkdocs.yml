@@ -112,6 +112,12 @@ plugins:
 - coverage
 - mkdocstrings:
     handlers:
+      luau:
+        options:
+          heading_level: 1
+          show_root_heading: true
+          show_symbol_type_heading: true
+          show_symbol_type_toc: true
       python:
         inventories:
         - https://docs.python.org/3/objects.inv
